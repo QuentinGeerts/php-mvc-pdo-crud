@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+
+  # --- Serveur Web + PHP ---
+  php-apache:
+    build: ./php
+    container_name: php_apache
+    ports:
+      - "8080:80"         # Accès via http://localhost:8080
+    volumes:
+      - ./www:/var/www/html  # Dossier de travail synchronisé
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+
+  # --- Base de données MySQL ---
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: ma_base
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql   # Persistance des données
+    networks:
+      - app-network
+
+  # --- phpMyAdmin (équivalent interface XAMPP) ---
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"         # Accès via http://localhost:8081
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: user
+      PMA_PASSWORD: password
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+
+volumes:
+  mysql-data:
+
+networks:
+  app-network:
+    driver: bridge
